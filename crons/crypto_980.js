@@ -395,10 +395,17 @@ async function cryptoEma980() {
       //isSymbolFromPosition = true;
     }
 
+    const ccfounder = await get(`candles_not_found_for_${symbol}`);
+
+    if (ccfounder) {
+      continue;
+    }
+
     let candles;
     try {
       candles = await fetchCandles(symbol, 15, candlesForKama);
     } catch (err) {
+      await set(`candles_not_found_for_${symbol}`, 1, 3600 * 24);
       continue;
     }
 
