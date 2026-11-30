@@ -403,7 +403,7 @@ async function cryptoEma980() {
 
     let candles;
     try {
-      candles = await fetchCandles(symbol, 15, candlesForKama);
+      candles = await fetchCandles(symbol, 60, candlesForKama);
     } catch (err) {
       await set(`candles_not_found_for_${symbol}`, 1, 3600 * 24);
       continue;
@@ -456,7 +456,7 @@ async function cryptoEma980() {
     }
 
     const signals = calculateSignals(candles, {
-      timeframe: "15m",
+      timeframe: "60m",
       emaPeriod: 900,
     });
 

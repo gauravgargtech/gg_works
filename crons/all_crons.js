@@ -58,19 +58,20 @@ cron.schedule("*/15 * * * *", async () => {
     await sendPushNotif("Error in tripleEmaChecker: " + err.message);
   }
   await sleep(5);
+});
 
+cron.schedule("0 */1 * * *", async () => {
+  await sleep(20);
+
+  console.log("Running cryptoEma980");
   try {
     await cryptoEma980();
   } catch (err) {
     console.error("Error in cryptoEma980: ", err);
     await sendPushNotif("Error in cryptoEma980: " + err.message);
   }
-});
 
-cron.schedule("0 */1 * * *", async () => {
-  await sleep(120);
-
-  console.log("Running cryptoEma980");
+  await sleep(10);
 
   try {
     await forexEma200();
