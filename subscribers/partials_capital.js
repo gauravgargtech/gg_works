@@ -51,7 +51,7 @@ mq.consume("partials_capital", async (message) => {
       let TP1At = 80;
       let TP2At = 80;
       if (symbol !== "GOLD") {
-        TP1At = 50;
+        TP1At = 80;
         TP2At = 140;
       }
 

@@ -109,7 +109,7 @@ const theForexPerfectMapo = async (theTime = "15m") => {
   const isWeekend = isWeekender();
   if (isWeekend) return;
 
-  const allCoins = ["GOLD"];
+  const allCoins = ["GOLD", "AUDUSD", "USDCAD"];
 
   for (const coin of allCoins) {
     await sleep(200);

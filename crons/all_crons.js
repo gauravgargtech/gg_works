@@ -51,7 +51,7 @@ cron.schedule("*/15 * * * *", async () => {
   await sleep(5);
 
   try {
-    await tripleEmaChecker("15m");
+    //await tripleEmaChecker("15m");
     //await autoCryptoOrder();
   } catch (err) {
     console.error("Error in tripleEmaChecker: ", err);
