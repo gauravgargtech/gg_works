@@ -412,6 +412,11 @@ async function cryptoEma980() {
     //const isVolumeSpiked = recentVolumeSpike(candles, 3, 20, 1.5);
 
     const bigCandles = findBigCandles(candles, 4, candlesForKama);
+    const bigCandles20 = findBigCandles(candles, 20, candlesForKama);
+
+    console.log(
+      `Found ${bigCandles.length} big candles for ${symbol} in the last ${candlesForKama} candles`,
+    );
 
     console.log(
       `Fetched ${candles.length} candles for ${symbol}--------------------------`,
@@ -423,6 +428,10 @@ async function cryptoEma980() {
       bigCandles.length > 250 &&
       !allPositionsFromAllAccounts.includes(symbol)
     ) {
+      isPlaceOrderGlobalFlag = false;
+    }
+
+    if (bigCandles20.length > 5) {
       isPlaceOrderGlobalFlag = false;
     }
 
