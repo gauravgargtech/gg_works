@@ -449,16 +449,24 @@ async function cryptoEma980() {
 
     const closes = candles.map((c) => c.close);
 
-    const theCrossovers = countCrossovers(candles, 980);
-
-    if (theCrossovers > 130) {
-      isPlaceOrderGlobalFlag = false;
-    }
+    //const theCrossovers = countCrossovers(candles, 980);
 
     const signals = calculateSignals(candles, {
       timeframe: "60m",
       emaPeriod: 900,
     });
+
+    let totals = 0;
+
+    for (const signal of signals) {
+      if (signal.signal) {
+        totals++;
+      }
+    }
+
+    if (totals > 130) {
+      isPlaceOrderGlobalFlag = false;
+    }
 
     const latestSignal = signals[signals.length - 1].signal;
 

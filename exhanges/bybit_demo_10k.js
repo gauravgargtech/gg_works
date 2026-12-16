@@ -472,6 +472,30 @@ async function getBalance() {
   }
 }
 
+async function getBalanceNew() {
+  try {
+    const response = await client.getWalletBalance({
+      accountType: "UNIFIED", // or 'CONTRACT', 'SPOT'
+    });
+
+    console.log(JSON.stringify(response, null, 2));
+
+    const coins = response.result.list[0].coin;
+
+    let theBalance;
+
+    coins.forEach((c) => {
+      if (c.coin === "USDT") {
+        theBalance = c;
+      }
+    });
+    return theBalance;
+  } catch (err) {
+    console.error("Error getting balance");
+    console.error(err.stack);
+  }
+}
+
 module.exports = {
   closeAllBTCPositions,
   placeOrderBTC,
@@ -479,4 +503,5 @@ module.exports = {
   getAllActivePositions,
   getBalance,
   closePosition,
+  getBalanceNew,
 };
