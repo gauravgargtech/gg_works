@@ -449,7 +449,7 @@ async function cryptoEma980() {
     const theLatestCandle = candles[candles.length - 1];
 
     if (theLatestCandle.close > 20) {
-      isPlaceOrderGlobalFlag = false;
+      //isPlaceOrderGlobalFlag = false;
     }
 
     const theCandleSize =
