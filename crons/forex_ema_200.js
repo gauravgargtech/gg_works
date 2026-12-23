@@ -114,7 +114,7 @@ async function forexEma200() {
     "EUR_JPY", // 141
     "GBP_JPY", // 142
     "NZD_USD", // 165
-    "EUR_CHF", // 174
+    //"EUR_CHF", // 174
     "AUD_USD",
     "NZD_USD", // 10
     //"CAD_JPY", // 178
