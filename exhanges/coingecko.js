@@ -73,7 +73,7 @@ async function getCoinsWithMarketCapAtLeast(minMarketCap = 120_000_000) {
         coin.market_cap !== null &&
         coin.market_cap >= minMarketCap &&
         coin.current_price !== null &&
-        //coin.current_price < 20 &&
+        coin.current_price < 100 &&
         coin.total_volume >= 10_000_000
       ) {
         coins.push({

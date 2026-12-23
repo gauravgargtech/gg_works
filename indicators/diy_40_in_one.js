@@ -461,8 +461,116 @@ function calculateSignalProfit(signals, candles = []) {
   };
 }
 
+function calculateProfitNew(candles, options = {}) {
+  const {
+    market = "crypto",
+    feePercent = 0,
+    spreadPips = 0,
+    pipSize = 0.0001,
+    leverage = 1,
+    allowShort = true,
+    includeOpenTrade = false,
+  } = options;
+
+  if (!Array.isArray(candles)) throw new TypeError("candles must be an array");
+  if (market !== "crypto" && market !== "forex")
+    throw new Error(`Unknown market: ${market}`);
+
+  const trades = [];
+  let position = null; // { side, entryPrice, entryTime }
+
+  // Result of closing `position` at `exitPrice`, costs and leverage included
+  const evaluate = (exitPrice, exitTime) => {
+    const { side, entryPrice, entryTime } = position;
+    const direction = side === "LONG" ? 1 : -1;
+    const gross = ((exitPrice - entryPrice) / entryPrice) * 100 * direction;
+    const fees = feePercent * (1 + exitPrice / entryPrice);
+    const spread =
+      market === "forex" ? ((spreadPips * pipSize) / entryPrice) * 100 : 0;
+    const trade = {
+      side,
+      entryTime,
+      entryPrice,
+      exitTime,
+      exitPrice,
+      profitPercent: (gross - fees - spread) * leverage,
+    };
+    if (market === "forex") {
+      trade.pips =
+        ((exitPrice - entryPrice) * direction) / pipSize - spreadPips;
+    }
+    return trade;
+  };
+
+  let previousTime = -Infinity;
+  for (const candle of candles) {
+    const { signal, close, timestamp } = candle;
+    if (timestamp < previousTime)
+      throw new Error("candles must be sorted oldest first");
+    previousTime = timestamp;
+
+    if (signal !== "BUY" && signal !== "SELL") continue;
+    if (!Number.isFinite(close) || close <= 0) {
+      throw new Error(`Invalid close at timestamp ${timestamp}`);
+    }
+
+    const side = signal === "BUY" ? "LONG" : "SHORT";
+    if (position?.side === side) continue; // already in this direction
+
+    if (position) {
+      trades.push(evaluate(close, timestamp));
+      position = null;
+    }
+    if (side === "LONG" || allowShort) {
+      position = { side, entryPrice: close, entryTime: timestamp };
+    }
+  }
+
+  let openTrade = null;
+  if (position) {
+    const last = candles[candles.length - 1];
+    openTrade = evaluate(last.close, last.timestamp); // unrealised
+    if (includeOpenTrade) trades.push(openTrade);
+  }
+
+  let total = 0; // simple sum: same stake on every trade
+  let equity = 1; // compounded: whole balance on every trade
+  let peak = 1;
+  let maxDrawdown = 0;
+  let wins = 0;
+  let losses = 0;
+
+  for (const { profitPercent } of trades) {
+    total += profitPercent; // a loss is negative, so it subtracts itself
+    if (profitPercent > 0) wins++;
+    else if (profitPercent < 0) losses++;
+
+    equity = Math.max(0, equity * (1 + profitPercent / 100));
+    peak = Math.max(peak, equity);
+    maxDrawdown = Math.max(maxDrawdown, ((peak - equity) / peak) * 100);
+  }
+
+  const round = (n) => Number(n.toFixed(4));
+
+  return {
+    totalProfitPercent: round(total),
+    compoundedProfitPercent: round((equity - 1) * 100),
+    totalTrades: trades.length,
+    wins,
+    losses,
+    winRatePercent: trades.length ? round((wins / trades.length) * 100) : 0,
+    maxDrawdownPercent: round(maxDrawdown),
+    ...(market === "forex" && {
+      totalPips: round(trades.reduce((sum, t) => sum + t.pips, 0)),
+    }),
+    openTrade,
+    trades,
+  };
+}
+
 module.exports = {
   CONFIG,
   calculateSignals,
   calculateSignalProfit,
+  calculateProfitNew,
 };
