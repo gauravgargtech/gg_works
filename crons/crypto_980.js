@@ -473,7 +473,7 @@ async function cryptoEma980() {
       }
     }
 
-    if (totals > 130) {
+    if (totals > 120) {
       isPlaceOrderGlobalFlag = false;
     }
 
